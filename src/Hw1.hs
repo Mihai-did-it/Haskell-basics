@@ -29,9 +29,28 @@ import Prelude  hiding (replicate, sum, reverse)
 -- >>> listReverse []
 -- []
 
-listReverse :: [a] -> [a]
-listReverse xs = error "TBD:listReverse"
 
+------
+------ 
+------
+
+
+listReverse :: [a] -> [a]
+listReverse xxs = 
+  let res = revHelp xxs []   
+  in res ++ []
+
+revHelp :: [a] -> [a] -> [a]
+revHelp [] acc = acc
+revHelp (y:ys) acc =
+  let new_acc = y : acc ++ []
+  in revHelp ys new_acc
+
+
+
+------
+------
+------
 
 -- | Determine whether a string is a palindrome (i.e. spelled the same
 --   both backwards and forwards).
@@ -45,8 +64,29 @@ listReverse xs = error "TBD:listReverse"
 -- >>> palindrome ""
 -- True
 
+ 
+
+------
+------
+------
+
+
 palindrome :: String -> Bool
-palindrome w = error "TBD:palindrome"
+palindrome word = 
+  let reversedWord = listReverse word
+  in if word == reversedWord ++ "" 
+        then True 
+        else if reversedWord == word then True else False
+
+
+
+
+
+
+------
+------
+------
+
 
 
 -- | `digitsOfInt n` should return `[]` if `n` is not positive,
@@ -62,8 +102,38 @@ palindrome w = error "TBD:palindrome"
 -- >>> digitsOfInt -42
 -- []
 
+
+------
+------
+------
+
+
 digitsOfInt :: Integer -> [Integer]
-digitsOfInt n = error "TBD:digitsOfInt"
+digitsOfInt n = 
+  if n <= 0 
+    then [] ++ [] 
+    else 
+      let res = build n 
+      in res
+
+build :: Integer -> [Integer]
+build x = 
+  if x == 0 
+    then [] 
+    else 
+      let next = build (x `div` 10)
+          last_digit = x `mod` 10
+          result = next ++ [last_digit] ++ []
+      in result
+
+
+
+
+------
+------
+------
+
+
 
 
 -- | `digitsOfInts xs` should return a list containing all of the digits
@@ -75,24 +145,62 @@ digitsOfInt n = error "TBD:digitsOfInt"
 -- >>> digitsOfInts []
 -- []
 
+
+------
+------
+------
+
+
 digitsOfInts :: [Integer] -> [Integer]
-digitsOfInts xs = error "TBD:digitsOfInts"
+digitsOfInts [] = []
+digitsOfInts (num : rest) = 
+  let first_digits = digitsOfInt num
+      other_digits = digitsOfInts rest
+      combined = first_digits ++ other_digits
+  in combined
+
+------
+------
+------
 
 
 -- | Doubles every other integer in a list,
---   starting with the second element.
+--   starting with the second element from the right.
 --
 -- >>> doubleEveryOther [8,7,6,5]
--- [8,14,6,10]
+-- [16,7,12,5]
 --
 -- >>> doubleEveryOther [1,2,3]
--- [1,4,3]
+-- [2,2,6]
 --
 -- >>> doubleEveryOther []
 -- []
 
+
+------
+------
+------
+
 doubleEveryOther :: [Integer] -> [Integer]
-doubleEveryOther xs = error "TBD:doubleEveryOther"
+doubleEveryOther nums = 
+  let doubled = makeDoubles nums 0 []
+  in doubled
+
+makeDoubles :: [Integer] -> Int -> [Integer] -> [Integer]
+makeDoubles [] _ acc = acc
+makeDoubles (n : rest) idx acc = 
+  let new_acc = if idx `mod` 2 == 0 
+                  then acc ++ [n] 
+                  else acc ++ [2 * n]
+      new_idx = idx + 1
+  in makeDoubles rest new_idx new_acc
+
+
+
+
+------
+------
+------
 
 
 -- | Sum the elements of a list
@@ -106,8 +214,30 @@ doubleEveryOther xs = error "TBD:doubleEveryOther"
 -- >>> sumList [1, 3, 5, 7, 9, 11]
 -- 36
 
+------
+------
+------
+
 sumList :: [Integer] -> Integer
-sumList xs = error "TBD:sumList"
+sumList nums = 
+  let result = sumHelper nums 0 
+  in result
+
+sumHelper :: [Integer] -> Integer -> Integer
+sumHelper [] total = total
+sumHelper (n : rest) total = 
+  let new_total = total + n
+  in sumHelper rest new_total
+
+
+
+
+------
+------
+------
+------
+------
+------
 
 
 -- | Validate a credit card number
@@ -118,5 +248,54 @@ sumList xs = error "TBD:sumList"
 -- >>> validateCardNumber 4012888888881882
 -- False
 
+
+------
+------
+------
+
+
+
+
 validateCardNumber :: Integer -> Bool
-validateCardNumber = error "TBD:validateCardNumber"
+validateCardNumber numb =
+  if numb < 10 
+    then False
+    else
+      let sum_total = process numb 0 0
+      in if sum_total `mod` 10 == 0 
+           then True 
+           else False
+
+
+process :: Integer -> Int -> Integer -> Integer
+process numb indx s =
+  if numb == 0 
+    then s
+    else
+      let remain = numb `div` 10
+          dig = numb `mod` 10
+          newdig = 
+            if indx `mod` 2 == 1 
+              then double dig
+              else dig
+          new_sum = s + newdig  
+          new_index = indx + 1  
+      in process remain new_index new_sum  
+
+
+double :: Integer -> Integer
+double d =
+  let x = d * 2   
+  in if x > 9  
+       then 
+         let first_digit = x `div` 10
+             second_digit = x `mod` 10
+             summed_digits = first_digit + second_digit
+         in summed_digits
+       else x 
+
+
+
+------
+------
+------
